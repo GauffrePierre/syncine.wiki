@@ -1,17 +1,19 @@
 # SynCiné
 
 **SynCiné** is a self-hosted app for film lovers: streaming availability, local cinema showtimes, watchlist, watched titles
-and ratings synced across Trakt, Plex and Letterboxd, recommendations and film news.
+and ratings synced across Trakt, Plex, Jellyfin and Letterboxd, recommendations and film news.
 Code, installation and screenshots: [README](https://github.com/GauffrePierre/syncine#readme).
 
 ## 🇫🇷 Guides de démarrage
 
+- [[Installation|FR-Installation]] : Docker Compose, Unraid, TrueNAS, Proxmox, OpenMediaVault
 - [[Version personnelle|FR-Version-personnelle]] : SynCiné pour toi seul
 - [[Version serveur : administrateur|FR-Serveur-administrateur]] : SynCiné pour ta famille
 - [[Membre de la famille|FR-Membre-de-la-famille]] : avec ou sans compte Plex
 
 ## 🇬🇧 Getting-started guides
 
+- [[Installation|EN-Installation]]: Docker Compose, Unraid, TrueNAS, Proxmox, OpenMediaVault
 - [[Personal edition|EN-Personal-edition]]: SynCiné just for you
 - [[Server edition: administrator|EN-Server-administrator]]: SynCiné for your family
 - [[Family member|EN-Family-member]]: with or without a Plex account

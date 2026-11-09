@@ -10,6 +10,6 @@ Pick the guide that matches your situation. *[Version française](Guides-FR)*
 | I was invited **with my Jellyfin or Emby account** | [Family member](EN-Family-member#with-a-jellyfin-or-emby-account) |
 | I was invited **without a Plex account** (username and password) | [Family member](EN-Family-member#without-a-plex-account) |
 
-Installation itself is covered in the [installation guide](https://github.com/GauffrePierre/syncine/blob/main/docs/guides/en/installation.md): Docker Compose, Unraid, TrueNAS, Proxmox, OpenMediaVault.
+Installation itself is covered in the [installation guide](EN-Installation): Docker Compose, Unraid, TrueNAS, Proxmox, OpenMediaVault.
 
 The screens below use the English interface (Profile → Region & Language → Interface language: English).

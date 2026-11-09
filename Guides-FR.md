@@ -10,4 +10,4 @@ Choisis le guide qui correspond à ta situation. *[English version](Guides-EN)*
 | On m'a invité, **avec mon compte Jellyfin ou Emby** | [Membre de la famille](FR-Membre-de-la-famille#avec-un-compte-jellyfin-ou-emby) |
 | On m'a invité, **sans compte Plex** (identifiant et mot de passe) | [Membre de la famille](FR-Membre-de-la-famille#sans-compte-plex) |
 
-L'installation elle-même est décrite dans le [guide d'installation](https://github.com/GauffrePierre/syncine/blob/main/docs/guides/fr/installation.md) : Docker Compose, Unraid, TrueNAS, Proxmox, OpenMediaVault.
+L'installation elle-même est décrite dans le [guide d'installation](FR-Installation) : Docker Compose, Unraid, TrueNAS, Proxmox, OpenMediaVault.

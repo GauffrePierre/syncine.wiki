@@ -1,11 +1,13 @@
 **[[Home]]**
 
 **🇫🇷 Guides**
+- [[Installation|FR-Installation]]
 - [[Version personnelle|FR-Version-personnelle]]
 - [[Administrateur|FR-Serveur-administrateur]]
 - [[Membre de la famille|FR-Membre-de-la-famille]]
 
 **🇬🇧 Guides**
+- [[Installation|EN-Installation]]
 - [[Personal edition|EN-Personal-edition]]
 - [[Administrator|EN-Server-administrator]]
 - [[Family member|EN-Family-member]]
