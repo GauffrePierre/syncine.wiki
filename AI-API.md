@@ -41,6 +41,7 @@ Regenerate: see `docs/ai/recipes.md` → *Regenerate this file*.
 | POST | `/api/auth/2fa/recovery-codes` | `two_factor_new_codes` | signed in | Nouveaux codes de secours (code exigé). |
 | POST | `/api/auth/logout` | `logout` | public (no session) |  |
 | POST | `/api/auth/password` | `change_password` | signed in (`current_user`, allowed with a temporary password) | Nouveau mot de passe. L'actuel est demandé, sauf juste après une connexion avec un mot de passe provisoire. |
+| POST | `/api/auth/protect/code` | `protect_code` | personal edition, open access only (409 once a password exists) | Écrit dans les journaux du serveur le code demandé par `POST /api/auth/password` pour définir le premier mot de passe (champ `code`). |
 | DELETE | `/api/auth/password` | `remove_password` | signed in (`current_user`, allowed with a temporary password) | Supprime le mot de passe. Version personnelle : l'accès redevient libre. Version serveur : seulement pour un compte qui peut encore se connecter avec Plex. |
 | PUT | `/api/auth/profile` | `update_profile` | signed in (`current_user`, allowed with a temporary password) |  |
 | POST | `/api/auth/plex/pin` | `plex_pin` | public, server edition | Étape 1 : code plex.tv. Le code est lié à ce navigateur (cookie) : personne d'autre ne peut l'utiliser. |
@@ -134,6 +135,7 @@ Regenerate: see `docs/ai/recipes.md` → *Regenerate this file*.
 | GET | `/api/plex/sections/{section_id}/items` | `section_items` | session |  |
 | GET | `/api/plex/search` | `search` | session |  |
 | GET | `/api/plex/status/{media_type}/{tmdb_id}` | `status` | session |  |
+| GET | `/api/plex/quality/{media_type}/{tmdb_id}` | `quality` | session | file quality from the account's Plex (`services/media_quality.py`) |
 | GET | `/api/plex/image` | `image` | session |  |
 | POST | `/api/plex/auth/pin` | `auth_pin` | admin | Étape 1 : crée un code. "link" : à saisir sur plex.tv/link. "window" : fenêtre app.plex.tv. |
 | POST | `/api/plex/auth/pin/{pin_id}` | `auth_check` | admin | Étape 2 (interrogée en boucle) : une fois connecté, renvoie la liste de tes serveurs. |
@@ -148,9 +150,33 @@ Regenerate: see `docs/ai/recipes.md` → *Regenerate this file*.
 |---|---|---|---|---|
 | GET | `/api/requests` | `list_requests` | session |  |
 | POST | `/api/requests` | `create_request` | session |  |
-| POST | `/api/requests/{request_id}/send` | `send_to_seerr` | session |  |
+| GET | `/api/tmdb/{media_type}/{tmdb_id}/trailer` | `trailer` | session | YouTube key of the title's trailer (`{key}` or null): preview when hovering a poster |
+| GET | `/api/plex/theme/{media_type}/{tmdb_id}` | `theme` | session | theme music of a title in the Plex library, relayed (path checked against `THEME_PATH`, audio only, 8 MB max, `sandbox` CSP) |
+| POST | `/api/arr/title/tv/{tmdb_id}/rest` | `series_rest` | main admin | after a source chosen for `season`: `download` true = every season monitored (new ones too) + SeriesSearch; false = only this season and seasons with files stay monitored, `monitorNewItems` none |
+| GET | `/api/requests/progress` | `requests_progress` | session | live progress of followed requests by title (`movie:603` → stage, percent, eta, episodes, date, server): own requests, all for admins |
+| GET | `/api/requests/choices/{media_type}/{tmdb_id}` | `new_request_choices` | admin | same as below, for the admin's own request from a title page |
+| GET | `/api/requests/{request_id}/accept` | `accept_options` | admin | destination, categories (suggested one), quality profiles |
+| POST | `/api/requests/{request_id}/send` | `send_request` | admin | accepts (optional `category`, `quality_profile`): Radarr / Sonarr, else Seerr |
+| POST | `/api/requests/{request_id}/cancel` | `cancel_request` | session | cancel by clicking again: a member their own pending one; an admin any open one (member notified). Sent to Radarr / Sonarr + main admin: its queued downloads are removed from the client, then the title is removed if it has no file yet, else kept unmonitored (files untouched); returns `arr`: absent / kept / removed |
 | PATCH | `/api/requests/{request_id}` | `update_request` | session |  |
 | DELETE | `/api/requests/{request_id}` | `delete_request` | session |  |
+
+## `arr.py`
+
+| Method | Path | Handler | Access | Notes |
+|---|---|---|---|---|
+| GET | `/api/arr/{kind}/options` | `options` | server admin | Radarr / Sonarr root folders and quality profiles |
+| GET | `/api/arr/{kind}/night` | `night_journal` | server admin | night search for missing titles: `running` (start of the current pass) and `log` (last passes: night, candidates, searched, grabbed, stop, items) |
+| GET | `/api/arr/{kind}/night/preview` | `night_preview` | server admin | what the next night would search, in order (`count`, `max`, `items`: label, missing, last, since); nothing is started |
+| GET | `/api/arr/title/{media_type}/{tmdb_id}` | `title_quality` | server admin | title in Radarr / Sonarr: current profile, root folder and matching `category`, files or seasons, `categories`, offered profiles (absent: suggested category) |
+| POST | `/api/arr/title/{media_type}/{tmdb_id}/quality` | `change_quality` | server admin | new profile (+ optional `category`: moves to its folder with `moveFiles`, relabels sent requests) + search; `replace` deletes current files (chosen seasons) first, before any move; `search=false` (from the source choice): no automatic search, the admin picks the source and Radarr / Sonarr replace the file on import |
+| POST | `/api/arr/title/{media_type}/{tmdb_id}/add` | `add_title` | server admin | add without automatic search (`category`, `quality_profile`, `title`/`year`/`poster`), for interactive search; records the request as sent (a member's pending one is accepted and the member notified); returns `state` (added / listed / available) and `request_id`; a new series waits up to 10 s for Sonarr's episodes |
+| POST | `/api/arr/title/{media_type}/{tmdb_id}/search` | `auto_search` | server admin | no source chosen: Radarr / Sonarr search and download by themselves (MoviesSearch / SeriesSearch) |
+| POST | `/api/arr/title/{media_type}/{tmdb_id}/undo` | `undo_add` | server admin | no source chosen, add cancelled (`request_id`, `remove` = the title was just added): withdrawn from Radarr / Sonarr; the admin's request is deleted, a member's goes back to pending |
+| GET | `/api/arr/title/tv/{tmdb_id}/episodes?season=` | `episodes` | server admin | Sonarr episodes of a season (id, number, title, has_file) |
+| GET | `/api/arr/title/{media_type}/{tmdb_id}/releases?season=&episode=` | `releases` | server admin | interactive search (`/release`, up to 150 s): sources in Radarr / Sonarr order, `recommended` = first approved; rejection reasons become French templates + params (`services/arr_reasons.py`), translated client-side |
+| GET | `/api/arr/title/{media_type}/{tmdb_id}/files?season=&episode=` | `files` | server admin | files already downloaded (movie, season or episode: name, quality, size, video, audio, languages, format score), to compare with sources |
+| POST | `/api/arr/title/{media_type}/{tmdb_id}/grab` | `grab` | server admin | download a source (`guid`, `indexer_id`), even a rejected one; 410 when Radarr / Sonarr's 30-min cache expired |
 
 ## `search.py`
 

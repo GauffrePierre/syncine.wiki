@@ -9,7 +9,7 @@ The frontend is a React 18 single-page app in `frontend/src`, built with Vite an
 | `main.jsx` | Entry: `QueryClient`, `BrowserRouter`, fonts, CSS, service worker registration |
 | `App.jsx` | Auth gate and routes |
 | `index.css` | Tailwind import, design tokens, light/dark themes |
-| `pages/` | One component per route: `Discover`, `Upcoming`, `News`, `Library` (Plex), `Tonight`, `Watchlist`, `MediaDetail`, `Profile` (tabs `?tab=account|connections|prefs|admin`; the admin tab has `&section=server|users|requests|backups`), `Stats`, `Admin` (redirects the old /admin address), `Swipe`, `Login` (also exports `Setup`, `ForcePasswordChange`, `Splash`) |
+| `pages/` | One component per route: `Discover`, `Upcoming`, `News`, `Library` (Plex / Jellyfin / Emby), `Tonight`, `Watchlist`, `MediaDetail`, `Profile` (tabs `?tab=account|connections|prefs|admin`; the admin tab has `&section=server|users|requests|backups`), `Stats`, `Admin` (redirects the old /admin address), `Swipe`, `Login` (also exports `Setup`, `ForcePasswordChange`, `Splash`), `Onboarding` (first-run assistant: an administrator journey that sets the server up, and a shorter member journey with a getting-started tour; `components/onboarding/Guides.jsx`) |
 | `components/` | `layout/`, `media/` (+ `media/detail/`), `profile/`, `admin/`, `swipe/`, `notifications/`, `search/`, `stats/`, `upcoming/`, `ui/` |
 | `hooks/` | `useAuth.js`, `useMedia.js` (most data hooks), `useSyncOnOpen.js`, `useTheme.js`, `useDebounce.js`, `useSwipeGesture.js` |
 | `services/` | `api.js` (fetch wrapper) and one module per API area: `auth`, `admin`, `library`, `tmdb` (also `media`, `justwatch`), `trakt`, `plex`, `user`, `requests`, `search`, `swipe`, `news`, `notifications` |
@@ -103,6 +103,10 @@ Tailwind v4 is loaded with `@import 'tailwindcss'` in `index.css` and the `@tail
 ## PWA registration
 
 `main.jsx` imports `registerSW` from `virtual:pwa-register` and calls it with `immediate: true`. In `onRegisteredSW` it checks for updates every hour and whenever the document becomes visible. See [Architecture](Dev-01-Architecture#pwa-and-service-worker) for the caching rules.
+
+## Logo and icons
+
+The master logos are in `docs/logo/` (`SynCine-popcorn-*-transparent.png`: mark alone, name below, name on the right, transparent background). The app uses images derived from them: `public/icons/logo-mark.webp` (popcorn mark) and `logo-name.webp` (the name, white in the masters, used as a CSS mask by the `.logo-name` class so it takes the text colour of the light or dark theme). `components/layout/Logo.jsx` puts the name on the right (sidebar, top bar, onboarding) or below with `stacked` (sign-in screens). The PWA icons (`icon-*.png`, `apple-touch-icon.png`), `favicon-64.png`, `/favicon.ico`, the notification badge (`badge-96.png`) and the README logos (`docs/logo/syncine-{light,dark}.png`) come from the same masters: regenerate them all together if the logo changes.
 
 ## Opening native apps: `WatchLink` and `lib/appLinks.js`
 
